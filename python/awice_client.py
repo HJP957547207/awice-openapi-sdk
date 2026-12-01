@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 DEFAULT_BASE_URL = "https://www.5688.cn/api"
 
@@ -137,6 +137,14 @@ class AwiceClient:
     def fba(self, **params: Any) -> Any:
         """FBA 头程运价。按亚马逊仓库代码（如 ONT8、FTW1）查询"""
         return self.post("/openapi/v1/freight/fba/search", params)
+
+    def line_weight(self, **params: Any) -> Any:
+        """双清专线按重量查价，destination_country 为两位代码，weight 以 kg 为单位。"""
+        return self.post("/openapi/v1/freight/line/weight/search", params)
+
+    def line_volume(self, **params: Any) -> Any:
+        """双清专线按体积查价，volume 以 CBM 为单位，可传 page 和 limit。"""
+        return self.post("/openapi/v1/freight/line/volume/search", params)
 
     # ───────────────────────── 基础数据字典 ─────────────────────────
 

@@ -4,14 +4,14 @@ English | [简体中文](./README.md)
 
 > Hosted on [GitHub](https://github.com/HJP957547207/awice-openapi-sdk) (primary), mirrored to [Gitee](https://gitee.com/baige95/awice-openapi-sdk) for users in mainland China. Both stay in sync.
 
-Official SDKs for the Awice (5688.cn) international logistics rate API. Query live **FCL ocean freight, LCL consolidation, air freight, international courier and Amazon FBA first-mile rates**, plus sailing schedules, four logistics order types and reference data for seaports, airports, carriers, airlines and countries — and plug them straight into your TMS, ERP or quoting page.
+Official SDKs for the Awice (5688.cn) logistics API. Use FCL, LCL, air, courier, FBA and **door-to-door rates by weight and volume** in your TMS, ERP or quoting page. The SDKs also cover sailing schedules, four order types and reference data for seaports, airports, carriers, airlines and countries.
 
 - Website: <https://www.5688.cn/open>
 - Docs: <https://www.5688.cn/open/docs/start>
 - Console: <https://www.5688.cn/user/openapi>
 
 - [Postman collection (including all 9 order endpoints)](./postman/awice-openapi.postman_collection.json): import and set your own app credentials. Create, update and void requests affect real orders.
-- Current source version: **1.1.0**. See the [changelog](./CHANGELOG.md).
+- Current source version: **1.2.0**. See the [changelog](./CHANGELOG.md).
 
 ## Why use the SDK
 
@@ -113,8 +113,10 @@ Available endpoints: **Anything not listed here does not exist.**
 | `fcl()` | `POST /openapi/v1/freight/fcl/search` | FCL ocean freight rates |
 | `lcl()` | `POST /openapi/v1/freight/lcl/search` | LCL consolidation rates |
 | `air()` | `POST /openapi/v1/freight/air/search` | Air freight rates |
-| `express()` | `POST /openapi/v1/freight/express/search` | International courier / line-haul rates |
+| `express()` | `POST /openapi/v1/freight/express/search` | International courier rates |
 | `fba()` | `POST /openapi/v1/freight/fba/search` | Amazon FBA first-mile rates |
+| `lineWeight()` / `line_weight()` | `POST /openapi/v1/freight/line/weight/search` | Door-to-door rates by weight |
+| `lineVolume()` / `line_volume()` | `POST /openapi/v1/freight/line/volume/search` | Door-to-door rates by volume |
 | `schedule()` | `POST /openapi/v1/schedule/search` | Sailing schedules by port pair, carrier and ETD range |
 | `schedule_detail()` / `scheduleDetail()` | `POST /openapi/v1/schedule/detail` | Details from a schedule ID obtained by the same app |
 | `ports()` | `GET /openapi/v1/dict/port` | Seaport dictionary (UN/LOCODE) |
@@ -126,6 +128,13 @@ Available endpoints: **Anything not listed here does not exist.**
 | `ping()` | `ANY /openapi/v1/ping` | Connectivity check, not billed |
 
 > Vessel space and arbitrary-number cargo tracking are not available. Four order types, own-order details including approved receivables, and saved tracking events for your own orders are documented below.
+
+## Door-to-door rates by weight and volume
+
+- **Weight (kg)** uses `{"destination_country":"US","weight":21.5,"cargo_type":1}`. Cargo type is 0 for documents, 1 for parcels (default), or 2 for waterproof bags. Quotes are in the `list` field of the business data.
+- **Volume (CBM)** uses `{"destination_country":"AU","volume":1.2,"page":1,"limit":20}`. The response uses `total/per_page/current_page/last_page/data` with a maximum `limit` of 50. Numeric quotes use `chargeable_volume` for the estimated `total_amount`. Text quotes use `price_text`, with `null` for both numeric price fields.
+
+The single-file PHP and Python SDKs return business data. Java exposes business data through `getData()` and the full response through `getEnvelope()`. Empty results are free. Volume queries are billed per page with quotes. [Door-to-door freight API documentation](https://www.5688.cn/en/open/docs/line)
 
 ## Specifying ports
 

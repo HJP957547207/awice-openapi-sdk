@@ -46,7 +46,7 @@ class AwiceTransportException extends \Exception
 
 class AwiceClient
 {
-    const VERSION = '1.1.0';
+    const VERSION = '1.2.0';
 
     /** 默认网关。私有化部署改这里 */
     const DEFAULT_BASE_URL = 'https://www.5688.cn/api';
@@ -144,6 +144,18 @@ class AwiceClient
     public function fba(array $params)
     {
         return $this->post('/openapi/v1/freight/fba/search', $params);
+    }
+
+    /** 双清专线按重量查价，destination_country 为两位代码，weight 以 kg 为单位。 */
+    public function lineWeight(array $params)
+    {
+        return $this->post('/openapi/v1/freight/line/weight/search', $params);
+    }
+
+    /** 双清专线按体积查价，volume 以 CBM 为单位，可传 page 和 limit。 */
+    public function lineVolume(array $params)
+    {
+        return $this->post('/openapi/v1/freight/line/volume/search', $params);
     }
 
     // ───────────────────────── 基础数据字典 ─────────────────────────

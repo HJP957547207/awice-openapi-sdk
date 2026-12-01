@@ -38,6 +38,7 @@ Every method returns `ApiResponse`: `getData()` for business data, `getEnvelope(
 | Methods | Purpose |
 | --- | --- |
 | fcl / lcl / air / express / fba | Freight rates |
+| lineWeight / lineVolume | Door-to-door rates by weight (kg) or volume (CBM) |
 | schedule / scheduleDetail | Sailing searches and details |
 | ports / airports / carriers / airlines / countries / popular | Dictionaries |
 | createOceanOrder / createAirOrder / createExpressOrder / createFbaOrder | Real orders, 0 credits |
@@ -49,6 +50,15 @@ Every method returns `ApiResponse`: `getData()` for business data, `getEnvelope(
 Methods accept `Map<String, ?>`, except `ping()` and `scheduleDetail(String)`. Use `Map.of()` for empty parameters. Request bodies support nested Maps, Lists, arrays, strings, numbers, booleans and null; Java Beans are not serialized automatically. `AwiceClient.Json.stringify()` and `parse()` convert JSON data.
 
 Read the [order parameters](https://www.5688.cn/en/open/docs/orders) before submitting real orders. Your app must be linked to a verified customer. Keep `client_order_no` and the original payload after a timeout: query the original reference before retrying. References are unique per customer and order type across apps.
+
+## Door-to-door freight rates
+
+```java
+var weight = client.lineWeight(Map.of("destination_country", "US", "weight", 21.5, "cargo_type", 1));
+var volume = client.lineVolume(Map.of("destination_country", "AU", "volume", 1.2, "page", 1, "limit", 20));
+```
+
+Read `list` in `weight.getData()` for channel quotes and `data` in `volume.getData()` for the current page. Read `price_text` for text quotes. Empty results are free. [Fields and billing](https://www.5688.cn/en/open/docs/line)
 
 ## FCL surcharges: per container and per bill
 

@@ -239,6 +239,71 @@
       "response": []
     },
     {
+      "name": "双清专线",
+      "item": [
+        {
+          "name": "按重量查价（kg）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"destination_country\":\"US\",\"weight\":21.5,\"cargo_type\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/freight/line/weight/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "freight",
+                "line",
+                "weight",
+                "search"
+              ]
+            },
+            "description": "使用两位目的国代码，weight 单位为 kg。cargo_type 取 0（文件）、1（包裹，默认）或 2（防水袋）。空结果免费。"
+          },
+          "response": []
+        },
+        {
+          "name": "按体积查价（CBM）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"destination_country\":\"AU\",\"volume\":1.2,\"page\":1,\"limit\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/freight/line/volume/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "freight",
+                "line",
+                "volume",
+                "search"
+              ]
+            },
+            "description": "按目的国和体积分页查询。limit 最大 50，当前页报价在 data.data。文字报价读取 price_text。空结果免费，有报价按页计费。"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "字典 - 海港",
       "request": {
         "method": "GET",

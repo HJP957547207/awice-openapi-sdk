@@ -4,13 +4,13 @@
 
 > 代码同时托管在 [GitHub](https://github.com/HJP957547207/awice-openapi-sdk)（主仓库）和 [Gitee](https://gitee.com/baige95/awice-openapi-sdk)（国内镜像），两边内容保持同步。国内访问 GitHub 不畅时用 Gitee 即可。
 
-国际物流运价查询 API 的官方 SDK。**海运整柜（FCL）、海运拼箱（LCL）、国际空运、国际快递、FBA 头程**五类实时运价、船期查询与四类物流下单，外加港口、机场、船公司、航空公司、国家五类基础数据字典，一次对接接进你自己的 TMS、ERP 或官网询价页。
+国际物流运价查询 API 的官方 SDK。支持海运整柜（FCL）、海运拼箱（LCL）、国际空运、国际快递、FBA 头程和**双清专线按重量及体积查价**。也可将船期查询、四类物流下单和五类基础数据字典接入 TMS、ERP 或官网询价页。
 
 - 官网：<https://www.5688.cn/open>
 - 文档：<https://www.5688.cn/open/docs/start>
 - 控制台：<https://www.5688.cn/user/openapi>
 - [Postman 集合（含 9 个订单接口）](./postman/awice-openapi.postman_collection.json)：导入后填写自己的应用凭据，创建/修改/作废会操作真实订单。
-- 当前源码版本：**1.1.0**，见[更新记录](./CHANGELOG.md)。
+- 当前源码版本：**1.2.0**，见[更新记录](./CHANGELOG.md)。
 
 ## 特点
 
@@ -148,8 +148,10 @@ PHP/Python 单文件 SDK 直接读取 `result["list"]`；Java 从 `response.getD
 | `fcl()` | `POST /openapi/v1/freight/fcl/search` | 海运整柜运价 |
 | `lcl()` | `POST /openapi/v1/freight/lcl/search` | 海运拼箱运价 |
 | `air()` | `POST /openapi/v1/freight/air/search` | 国际空运运价 |
-| `express()` | `POST /openapi/v1/freight/express/search` | 国际快递 / 专线运价 |
+| `express()` | `POST /openapi/v1/freight/express/search` | 国际快递运价 |
 | `fba()` | `POST /openapi/v1/freight/fba/search` | FBA 头程运价 |
+| `lineWeight()` / `line_weight()` | `POST /openapi/v1/freight/line/weight/search` | 双清专线按重量查价 |
+| `lineVolume()` / `line_volume()` | `POST /openapi/v1/freight/line/volume/search` | 双清专线按体积查价 |
 | `schedule()` | `POST /openapi/v1/schedule/search` | 船期查询（港口对、船公司、ETD 日期范围） |
 | `schedule_detail()` / `scheduleDetail()` | `POST /openapi/v1/schedule/detail` | 同一应用的航次标识获取详情 |
 | `ports()` | `GET /openapi/v1/dict/port` | 港口字典 |
@@ -161,6 +163,13 @@ PHP/Python 单文件 SDK 直接读取 `result["list"]`；Java 从 `response.getD
 | `ping()` | `ANY /openapi/v1/ping` | 连通性自检，不计费 |
 
 > 目前**没有**舱位和任意单号轨迹接口；四类下单与本人订单详情见下文。有这类需求可以到官网留言，会作为排期参考。
+
+## 双清专线按重量和体积查价
+
+- **重量（kg）**传 `{"destination_country":"US","weight":21.5,"cargo_type":1}`。`cargo_type` 支持 0（文件）、1（包裹，默认）和 2（防水袋）。业务数据中的 `list` 是渠道报价。
+- **体积（CBM）**传 `{"destination_country":"AU","volume":1.2,"page":1,"limit":20}`。分页字段为 `total/per_page/current_page/last_page/data`，`limit` 最大 50。数字报价用 `chargeable_volume` 计算 `total_amount`。文字报价保留在 `price_text`，两个数值价格字段为 `null`。
+
+PHP、Python 单文件 SDK 直接返回业务数据。Java 通过 `getData()` 取业务数据，`getEnvelope()` 取完整响应。空结果免费，有结果的体积查询按页计费。详见[双清专线运价文档](https://www.5688.cn/open/docs/line)。
 
 ## 港口怎么传
 

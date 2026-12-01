@@ -42,7 +42,8 @@ System.out.println(result.getEnvelope().get("credit_used"));
 
 | 方法 | 用途 |
 | --- | --- |
-| fcl(params) / lcl(params) / air(params) / express(params) / fba(params) | 五类运价 |
+| fcl(params) / lcl(params) / air(params) / express(params) / fba(params) | 常用运价 |
+| lineWeight(params) / lineVolume(params) | 双清专线按重量（kg）和体积（CBM）查价 |
 | schedule(params) / scheduleDetail(scheduleId) | 船期搜索与详情 |
 | ports(query) / airports(query) / carriers(query) / airlines(query) / countries(query) / popular(query) | 基础数据 |
 | createOceanOrder(payload) / createAirOrder(payload) / createExpressOrder(payload) / createFbaOrder(payload) | 四类真实下单，0 积分 |
@@ -54,6 +55,15 @@ System.out.println(result.getEnvelope().get("credit_used"));
 参数传 `Map<String, ?>`，不需要参数时传 `Map.of()`。body 支持嵌套 Map、List、数组、字符串、数字、布尔值和 null；不直接序列化 Java Bean。可用 `AwiceClient.Json.stringify()` / `parse()` 转换这些 JSON 数据。
 
 下单前阅读[完整参数](https://www.5688.cn/open/docs/orders)，客户须完成实名认证。`client_order_no` 在同一客户、同一订单类型中跨应用唯一；超时后先查原单号，再使用原单号和原内容重试。
+
+## 双清专线查价
+
+```java
+var weight = client.lineWeight(Map.of("destination_country", "US", "weight", 21.5, "cargo_type", 1));
+var volume = client.lineVolume(Map.of("destination_country", "AU", "volume", 1.2, "page", 1, "limit", 20));
+```
+
+`weight.getData()` 中的 `list` 为渠道报价。`volume.getData()` 中的 `data` 为当前页报价，文字报价可读取 `price_text`。空结果免费。[接口字段与计费](https://www.5688.cn/open/docs/line)
 
 ## FCL 附加费：按箱与按票
 

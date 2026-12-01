@@ -11,7 +11,19 @@ assert.deepEqual(orders.item.map(item => item.request.url.path.join("/")), [
   "orders/ocean/create", "orders/air/create", "orders/express/create", "orders/fba/create",
   "orders/options", "orders/detail", "orders/tracking", "orders/update", "orders/cancel",
 ]);
-for (const item of orders.item) {
+const fixture = JSON.parse(readFileSync(new URL("./fixtures/line-freight.json", import.meta.url), "utf8"));
+const line = collection.item.find(group => group.item?.some(item => item.request?.url?.path?.join("/") === "freight/line/weight/search"));
+assert.equal(line?.item.length, 2);
+assert.deepEqual(line.item.map(item => item.request.url.path.join("/")), [
+  "freight/line/weight/search", "freight/line/volume/search",
+]);
+for (const item of line.item) {
+  const mode = item.request.url.path[2];
+  assert.equal(item.request.method, "POST");
+  assert.equal(item.request.url.raw, "{{base_url}}/" + item.request.url.path.join("/"));
+  assert.deepEqual(JSON.parse(item.request.body.raw), fixture[mode].params);
+}
+for (const item of [...orders.item, ...line.item]) {
   const headers = {};
   const pm = {
     environment: { get: key => ({ app_key: "OFFLINE_KEY", app_secret: "OFFLINE_SECRET" })[key] },
@@ -29,4 +41,4 @@ for (const item of orders.item) {
     headers["X-Awice-Timestamp"], headers["X-Awice-Nonce"], createHash("md5").update(body).digest("hex")].join("\n");
   assert.equal(headers["X-Awice-Signature"], createHmac("sha256", "OFFLINE_SECRET").update(message).digest("hex"));
 }
-console.log("PASS Postman: nine order endpoints inherit the correct HMAC signature; no network.");
+console.log("PASS Postman: correct HMAC signatures for nine order requests and both line quote modes.");

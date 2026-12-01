@@ -1,0 +1,74 @@
+{
+  "weight": {
+    "params": {
+      "destination_country": "US",
+      "weight": 21.5,
+      "cargo_type": 1
+    },
+    "response": {
+      "code": 0,
+      "msg": "success",
+      "request_id": "OFFLINE_WEIGHT",
+      "credit_used": 3,
+      "data": {
+        "resolved": {
+          "destination_country": "US",
+          "weight": 21.5,
+          "cargo_type": 1
+        },
+        "list": [
+          {
+            "channel_name": "Sample service",
+            "chargeable_weight": 21.5,
+            "total_amount": 430,
+            "currency": "CNY"
+          }
+        ]
+      }
+    }
+  },
+  "volume": {
+    "params": {
+      "destination_country": "AU",
+      "volume": 1.2,
+      "page": 1,
+      "limit": 2
+    },
+    "response": {
+      "code": 0,
+      "msg": "success",
+      "request_id": "OFFLINE_VOLUME",
+      "credit_used": 1,
+      "data": {
+        "resolved": {
+          "destination_country": "AU",
+          "volume": 1.2
+        },
+        "total": 2,
+        "per_page": 2,
+        "current_page": 1,
+        "last_page": 1,
+        "data": [
+          {
+            "id": 1,
+            "minimum_volume": 2,
+            "chargeable_volume": 2,
+            "unit_price": 350,
+            "total_amount": 700,
+            "currency": "USD",
+            "price_text": null
+          },
+          {
+            "id": 2,
+            "minimum_volume": 1,
+            "chargeable_volume": 1.2,
+            "unit_price": null,
+            "total_amount": null,
+            "currency": "USD",
+            "price_text": "First cubic metre 350, each additional cubic metre 300"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -15,6 +15,13 @@ namespace Awice\OpenApi {
             if ($method!=='POST') throw new \RuntimeException('FCL must use POST');
             return file_get_contents(__DIR__.'/fixtures/fcl-surcharges.json');
         }
+        if (preg_match('#^/openapi/v1/freight/line/(weight|volume)/search$#', $path, $match)) {
+            $sample = json_decode(file_get_contents(__DIR__ . '/fixtures/line-freight.json'), true)[$match[1]];
+            if ($method !== 'POST' || json_decode($body, true) !== $sample['params']) {
+                throw new \RuntimeException('Wrong line quote request');
+            }
+            return json_encode($sample['response']);
+        }
         if(strpos($path,'/openapi/v1/orders/')!==0) throw new \RuntimeException('Wrong path');
         $params=$body!==''?json_decode($body,true):[];
         if($method==='GET') parse_str(parse_url($url,PHP_URL_QUERY)??'',$params);
@@ -49,6 +56,7 @@ namespace {
         $clients[]=new \Awice\OpenApi\Client('OFFLINE_KEY','OFFLINE_SECRET',['base_url'=>'https://offline.invalid/api/openapi/v1']);
     }
     $fixture=json_decode(file_get_contents(__DIR__.'/fixtures/fcl-surcharges.json'),true);
+    $lineQuotes = json_decode(file_get_contents(__DIR__ . '/fixtures/line-freight.json'), true);
     foreach($clients as $i=>$client) {
         foreach(['Ocean','Air','Express','Fba'] as $type) {
             $result=$client->{'create'.$type.'Order'}(['client_order_no'=>'OFFLINE_REFERENCE','consignee'=>['address'=>'测试地址']]);
@@ -69,9 +77,18 @@ namespace {
         $fees=($i===0?$fcl:$fcl['data'])['list'][0]['surcharges'];
         if (array_column($fees,'charge_unit')!==['BILL','CONTAINER','MIXED','UNKNOWN','CONTAINER']) throw new \RuntimeException('Billing basis lost');
         if ($fees[0]['singleprice']!==450 || $fees[2]['singleprice']!==30.25 || $fees[2]['20GP']!==12.3) throw new \RuntimeException('Fee amounts lost');
+        foreach (['weight' => 'lineWeight', 'volume' => 'lineVolume'] as $mode => $method) {
+            $quote = $client->$method($lineQuotes[$mode]['params']);
+            $response = $lineQuotes[$mode]['response'];
+            if ($quote !== ($i === 0 ? $response['data'] : $response)) {
+                throw new \RuntimeException('Line ' . $mode . ' response changed');
+            }
+        }
     }
     $expected=array_map(function($p) {return '/openapi/v1/orders/'.$p;},['ocean/create','air/create','express/create','fba/create','options','detail','tracking','update','cancel']);
     $expected[]='/openapi/v1/freight/fcl/search';
+    $expected[] = '/openapi/v1/freight/line/weight/search';
+    $expected[] = '/openapi/v1/freight/line/volume/search';
     if ($GLOBALS['order_sdk_paths']!==array_merge(...array_fill(0,count($clients),$expected))) throw new \RuntimeException('Wrong convenience method endpoint');
-    echo 'PASS PHP: '.count($GLOBALS['order_sdk_paths'])." signed requests; 9 order APIs and exact FCL surcharge fields/shapes; no network.\n";
+    echo 'PASS PHP: ' . count($GLOBALS['order_sdk_paths']) . " signed requests covering orders, FCL surcharges and both line quote modes.\n";
 }

@@ -8,6 +8,7 @@ spec = importlib.util.spec_from_file_location("single_awice", ROOT / "python/awi
 single = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(single)
 fixture = json.loads((ROOT / "tests/fixtures/fcl-surcharges.json").read_text(encoding="utf-8"))
+line_quotes = json.loads((ROOT / "tests/fixtures/line-freight.json").read_text(encoding="utf-8"))
 paths = []
 def capture(method, url, headers, body):
     parts = urlsplit(url)
@@ -20,6 +21,10 @@ def capture(method, url, headers, body):
     if path == "/openapi/v1/freight/fcl/search":
         assert method == "POST"
         return fixture
+    if path.startswith("/openapi/v1/freight/line/"):
+        mode = path.split("/")[-2]
+        assert method == "POST" and json.loads(body) == line_quotes[mode]["params"]
+        return line_quotes[mode]["response"]
     assert method == ("GET" if path.endswith("/options") else "POST")
     params = json.loads(body) if body else {k: v[0] for k, v in parse_qs(parts.query).items()}
     if path.endswith("/create"):
@@ -81,6 +86,14 @@ with patch("urllib.request.urlopen", urlopen):
         fees = (fcl if index == 0 else fcl["data"])["list"][0]["surcharges"]
         assert [fee["charge_unit"] for fee in fees] == ["BILL", "CONTAINER", "MIXED", "UNKNOWN", "CONTAINER"]
         assert fees[0]["singleprice"] == 450 and fees[2]["singleprice"] == 30.25 and fees[2]["20GP"] == 12.3
+        for mode, sample in line_quotes.items():
+            result = getattr(client, "line_" + mode)(**sample["params"])
+            assert result == (sample["response"]["data"] if index == 0 else sample["response"])
 expected = ["ocean/create", "air/create", "express/create", "fba/create", "options", "detail", "tracking", "update", "cancel"]
-assert paths == (["/openapi/v1/orders/" + p for p in expected] + ["/openapi/v1/freight/fcl/search"]) * len(clients)
-print("PASS Python: {} signed requests; 9 order APIs and exact FCL surcharge fields/shapes; no network.".format(len(paths)))
+expected_paths = ["/openapi/v1/orders/" + p for p in expected] + [
+    "/openapi/v1/freight/fcl/search",
+    "/openapi/v1/freight/line/weight/search",
+    "/openapi/v1/freight/line/volume/search",
+]
+assert paths == expected_paths * len(clients)
+print("PASS Python: {} signed requests covering orders, FCL surcharges and both line quote modes.".format(len(paths)))

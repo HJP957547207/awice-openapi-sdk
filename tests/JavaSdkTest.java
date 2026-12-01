@@ -49,6 +49,7 @@ public class JavaSdkTest {
             AwiceClient client = new AwiceClient("TEST_KEY", "TEST_SECRET", base, Duration.ofSeconds(3), 2);
             endpointChecks(client);
             fclSurchargeChecks(client);
+            lineFreightChecks(client);
             errorAndRetryChecks(client, base);
             check(serverFailure.get() == null, "Mock server signature/body checks: " + serverFailure.get());
             check(replies.isEmpty(), "All mock replies consumed");
@@ -130,6 +131,23 @@ public class JavaSdkTest {
         check(new BigDecimal("30.25").equals(((Map<?, ?>) fees.get(2)).get("singleprice"))
                 && new BigDecimal("12.3").equals(((Map<?, ?>) fees.get(2)).get("20GP")), "Mixed decimal amounts retained");
         check(((List<?>) ((Map<?, ?>) rows.get(1)).get("surcharges")).isEmpty(), "Empty surcharges preserved");
+    }
+
+    private static void lineFreightChecks(AwiceClient client) throws Exception {
+        String fixture = Files.readString(Path.of("tests", "fixtures", "line-freight.json"), StandardCharsets.UTF_8);
+        Map<?, ?> cases = (Map<?, ?>) AwiceClient.Json.parse(fixture);
+        for (String mode : List.of("weight", "volume")) {
+            Map<?, ?> sample = (Map<?, ?>) cases.get(mode);
+            Map<String, Object> params = new LinkedHashMap<>();
+            ((Map<?, ?>) sample.get("params")).forEach((key, value) -> params.put((String) key, value));
+            replies.add(new Reply(200, AwiceClient.Json.stringify(sample.get("response")), null));
+            AwiceClient.ApiResponse response = mode.equals("weight") ? client.lineWeight(params) : client.lineVolume(params);
+            Captured request = captured.get(captured.size() - 1);
+            check(request.method.equals("POST") && request.path.equals("/api/openapi/v1/freight/line/" + mode + "/search"),
+                    "Line " + mode + " method and path");
+            check(AwiceClient.Json.parse(request.body).equals(params), "Line " + mode + " parameters preserved");
+            check(response.getEnvelope().equals(sample.get("response")), "Line " + mode + " response preserved");
+        }
     }
 
     private static void errorAndRetryChecks(AwiceClient client, String base) throws Exception {

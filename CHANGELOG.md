@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-01
+
+- Add door-to-door freight rates by weight and volume to the PHP, Python and Java SDKs.
+- Include both requests in the Postman collection and document pagination, numeric estimates and text rates.
+- Verify the new signed requests and response shapes in the offline suites.
+
 ## 1.1.0 — 2026-10-20
 
 - Publish `orderTracking` / `order_tracking`, `updateOrder` / `update_order`, and `cancelOrder` / `cancel_order` for PHP, Python and Java. Together with four create methods, options and details, all 9 order endpoints are available at 0 credits.
