@@ -60,8 +60,10 @@ System.out.println(result.getEnvelope().get("credit_used"));
 
 ```java
 var weight = client.lineWeight(Map.of("destination_country", "US", "weight", 21.5, "cargo_type", 1));
-var volume = client.lineVolume(Map.of("destination_country", "AU", "volume", 1.2, "page", 1, "limit", 20));
+var volume = client.lineVolume(Map.of("destination_country", "DE", "volume", 1.2, "service_type", "ddp", "page", 1, "limit", 20));
 ```
+
+体积可按 `ddp`（含税）或 `ddu`（不含税）筛选。`resolved.service_type` 可确认本次筛选。筛选后每条报价的 `service_type` 返回分组，省略筛选则沿用明细码。具体派送方式可查 `service_code`。
 
 `weight.getData()` 中的 `list` 为渠道报价。`volume.getData()` 中的 `data` 为当前页报价，文字报价可读取 `price_text`。空结果免费。[接口字段与计费](https://www.5688.cn/open/docs/line)
 

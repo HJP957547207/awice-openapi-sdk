@@ -29,8 +29,9 @@
   },
   "volume": {
     "params": {
-      "destination_country": "AU",
+      "destination_country": "DE",
       "volume": 1.2,
+      "service_type": "ddp",
       "page": 1,
       "limit": 2
     },
@@ -41,8 +42,9 @@
       "credit_used": 1,
       "data": {
         "resolved": {
-          "destination_country": "AU",
-          "volume": 1.2
+          "destination_country": "DE",
+          "volume": 1.2,
+          "service_type": "ddp"
         },
         "total": 2,
         "per_page": 2,
@@ -51,6 +53,8 @@
         "data": [
           {
             "id": 1,
+            "service_type": "ddp",
+            "service_code": "clearance",
             "minimum_volume": 2,
             "chargeable_volume": 2,
             "unit_price": 350,
@@ -60,6 +64,8 @@
           },
           {
             "id": 2,
+            "service_type": "ddp",
+            "service_code": "nodelivey",
             "minimum_volume": 1,
             "chargeable_volume": 1.2,
             "unit_price": null,

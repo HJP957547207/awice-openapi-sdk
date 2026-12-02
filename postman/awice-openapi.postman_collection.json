@@ -278,7 +278,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"destination_country\":\"AU\",\"volume\":1.2,\"page\":1,\"limit\":2}",
+              "raw": "{\"destination_country\":\"DE\",\"volume\":1.2,\"service_type\":\"ddp\",\"page\":1,\"limit\":2}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -297,7 +297,7 @@
                 "search"
               ]
             },
-            "description": "按目的国和体积分页查询。limit 最大 50，当前页报价在 data.data。文字报价读取 price_text。空结果免费，有报价按页计费。"
+            "description": "service_type 可选 ddu（不含税）或 ddp（含税）。检查 data.resolved.service_type 确认筛选，data.data 每条返回相同分组。省略筛选时 service_type 沿用原明细码。service_code 始终给出具体服务。limit 最大 50，文字报价读取 price_text，空页免费。"
           },
           "response": []
         }

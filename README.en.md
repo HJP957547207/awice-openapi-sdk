@@ -132,7 +132,14 @@ Available endpoints: **Anything not listed here does not exist.**
 ## Door-to-door rates by weight and volume
 
 - **Weight (kg)** uses `{"destination_country":"US","weight":21.5,"cargo_type":1}`. Cargo type is 0 for documents, 1 for parcels (default), or 2 for waterproof bags. Quotes are in the `list` field of the business data.
-- **Volume (CBM)** uses `{"destination_country":"AU","volume":1.2,"page":1,"limit":20}`. The response uses `total/per_page/current_page/last_page/data` with a maximum `limit` of 50. Numeric quotes use `chargeable_volume` for the estimated `total_amount`. Text quotes use `price_text`, with `null` for both numeric price fields.
+- **Volume (CBM)** uses `{"destination_country":"DE","volume":1.2,"service_type":"ddp","page":1,"limit":20}`. The optional filter is `service_type`. Pagination uses `total/per_page/current_page/last_page/data` with a maximum `limit` of 50. Numeric quotes use `chargeable_volume` for the estimated `total_amount`. Text quotes use `price_text`, with `null` for both numeric price fields.
+
+For a filtered request, `resolved.service_type` confirms that the server applied the filter. Each quote returns the same lowercase `service_type`. Omit the filter to retrieve all services with their original `service_type` values. In both cases, use `service_code` to identify the specific service.
+
+| Filter | Quote detail codes in `service_code` |
+| --- | --- |
+| `ddp` duty included | `clearance` includes delivery, `nodelivey` excludes delivery |
+| `ddu` duty excluded | `ddu` is a bonded warehouse service, `noclearance` and `delivery` include delivery, `nodelivery` excludes delivery |
 
 The single-file PHP and Python SDKs return business data. Java exposes business data through `getData()` and the full response through `getEnvelope()`. Empty results are free. Volume queries are billed per page with quotes. [Door-to-door freight API documentation](https://www.5688.cn/en/open/docs/line)
 

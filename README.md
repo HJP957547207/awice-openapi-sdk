@@ -167,7 +167,14 @@ PHP/Python 单文件 SDK 直接读取 `result["list"]`；Java 从 `response.getD
 ## 双清专线按重量和体积查价
 
 - **重量（kg）**传 `{"destination_country":"US","weight":21.5,"cargo_type":1}`。`cargo_type` 支持 0（文件）、1（包裹，默认）和 2（防水袋）。业务数据中的 `list` 是渠道报价。
-- **体积（CBM）**传 `{"destination_country":"AU","volume":1.2,"page":1,"limit":20}`。分页字段为 `total/per_page/current_page/last_page/data`，`limit` 最大 50。数字报价用 `chargeable_volume` 计算 `total_amount`。文字报价保留在 `price_text`，两个数值价格字段为 `null`。
+- **体积（CBM）**传 `{"destination_country":"DE","volume":1.2,"service_type":"ddp","page":1,"limit":20}`。`service_type` 可省略，分页字段为 `total/per_page/current_page/last_page/data`，`limit` 最大 50。数字报价用 `chargeable_volume` 计算 `total_amount`。文字报价保留在 `price_text`，两个数值价格字段为 `null`。
+
+按税费筛选时，`resolved.service_type` 和每条报价的 `service_type` 返回小写筛选值。可用 `resolved.service_type` 确认服务端已应用筛选。省略筛选时查询全部，每条报价的 `service_type` 沿用原明细码。两种调用都可读 `service_code` 区分派送方式。
+
+| 筛选值 | 报价明细码 `service_code` |
+| --- | --- |
+| `ddp` 含税 | `clearance` 含税派送，`nodelivey` 含税不派送 |
+| `ddu` 不含税 | `ddu` 监管仓，`noclearance` 和 `delivery` 不含税派送，`nodelivery` 不含税不派送 |
 
 PHP、Python 单文件 SDK 直接返回业务数据。Java 通过 `getData()` 取业务数据，`getEnvelope()` 取完整响应。空结果免费，有结果的体积查询按页计费。详见[双清专线运价文档](https://www.5688.cn/open/docs/line)。
 
