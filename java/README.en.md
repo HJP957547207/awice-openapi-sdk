@@ -58,7 +58,7 @@ var weight = client.lineWeight(Map.of("destination_country", "US", "weight", 21.
 var volume = client.lineVolume(Map.of("destination_country", "DE", "volume", 1.2, "service_type", "ddp", "page", 1, "limit", 20));
 ```
 
-Filter volume rates by `ddp` (duty included) or `ddu` (duty excluded). Check `resolved.service_type` to confirm the filter. Each filtered quote returns the group in `service_type`. Unfiltered quotes retain their original codes. Use `service_code` for delivery details.
+Filter volume rates by `ddp` (duty included) or `ddu` (duty excluded). Check `resolved.service_type` to confirm the filter. Each filtered quote returns the group in `service_type`. Unfiltered quotes retain their original codes. `service_code` identifies the service and `service_type_name` provides the full Chinese name for display.
 
 Read `list` in `weight.getData()` for channel quotes and `data` in `volume.getData()` for the current page. Read `price_text` for text quotes. Empty results are free. [Fields and billing](https://www.5688.cn/en/open/docs/line)
 

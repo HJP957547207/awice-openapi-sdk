@@ -134,7 +134,7 @@ Available endpoints: **Anything not listed here does not exist.**
 - **Weight (kg)** uses `{"destination_country":"US","weight":21.5,"cargo_type":1}`. Cargo type is 0 for documents, 1 for parcels (default), or 2 for waterproof bags. Quotes are in the `list` field of the business data.
 - **Volume (CBM)** uses `{"destination_country":"DE","volume":1.2,"service_type":"ddp","page":1,"limit":20}`. The optional filter is `service_type`. Pagination uses `total/per_page/current_page/last_page/data` with a maximum `limit` of 50. Numeric quotes use `chargeable_volume` for the estimated `total_amount`. Text quotes use `price_text`, with `null` for both numeric price fields.
 
-For a filtered request, `resolved.service_type` confirms that the server applied the filter. Each quote returns the same lowercase `service_type`. Omit the filter to retrieve all services with their original `service_type` values. In both cases, use `service_code` to identify the specific service.
+Each quote includes `service_type_name`, the full Chinese name for display, such as 双清不含税含派送 (duty excluded, delivery included). `service_code` identifies the specific service. On a filtered request, `resolved.service_type` confirms the applied filter and each quote returns the same lowercase `service_type`. Omit the filter to retrieve all services with their original `service_type` values.
 
 | Filter | Quote detail codes in `service_code` |
 | --- | --- |

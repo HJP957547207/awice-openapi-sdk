@@ -3,7 +3,7 @@
 ## Volume service filter documentation — 2026-12-02
 
 - On API servers supporting the new volume filter, request `service_type=ddu` or `ddp` and check the applied filter in `resolved.service_type`. Filtered quotes return the group and a separate `service_code`. Unfiltered quotes keep their original `service_type` values.
-- The existing PHP, Python and Java SDK methods accept the filter. The Postman example and offline fixtures now include it.
+- Each quote includes `service_type_name`, the full Chinese service name for display. The existing SDK methods accept the filter. The Postman example and offline fixtures cover the new fields.
 
 ## 1.2.0 — 2026-12-01
 

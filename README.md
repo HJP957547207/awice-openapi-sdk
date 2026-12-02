@@ -169,7 +169,7 @@ PHP/Python 单文件 SDK 直接读取 `result["list"]`；Java 从 `response.getD
 - **重量（kg）**传 `{"destination_country":"US","weight":21.5,"cargo_type":1}`。`cargo_type` 支持 0（文件）、1（包裹，默认）和 2（防水袋）。业务数据中的 `list` 是渠道报价。
 - **体积（CBM）**传 `{"destination_country":"DE","volume":1.2,"service_type":"ddp","page":1,"limit":20}`。`service_type` 可省略，分页字段为 `total/per_page/current_page/last_page/data`，`limit` 最大 50。数字报价用 `chargeable_volume` 计算 `total_amount`。文字报价保留在 `price_text`，两个数值价格字段为 `null`。
 
-按税费筛选时，`resolved.service_type` 和每条报价的 `service_type` 返回小写筛选值。可用 `resolved.service_type` 确认服务端已应用筛选。省略筛选时查询全部，每条报价的 `service_type` 沿用原明细码。两种调用都可读 `service_code` 区分派送方式。
+每条报价都提供可直接展示的完整中文名 `service_type_name`，例如「双清不含税含派送」。明细码见 `service_code`。按税费筛选时，可从 `resolved.service_type` 确认已应用的筛选，每条报价的 `service_type` 也返回该分组。省略筛选时查询全部，每条报价的 `service_type` 沿用原明细码。
 
 | 筛选值 | 报价明细码 `service_code` |
 | --- | --- |
